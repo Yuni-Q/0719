@@ -74,6 +74,7 @@ playwright-report/
 test-results/
 .env
 .tmp/
+.superpowers/
 *.tsbuildinfo
 ```
 
@@ -538,7 +539,7 @@ Start the Nest test app with a mutable fake `DatabaseReadiness`. Assert healthy 
 
 - [ ] **Step 3: Add contract parity and development-watch smoke tests**
 
-The parity test must compare the runtime and contract controller exports. The watch smoke script starts root development, waits for both ports, records each runtime package's `dist/index.js` modification time, appends one newline to that package's existing `src/index.ts`, and waits for both a newer compiled output and Turbo's dependent-consumer restart message. It restores the exact original bytes in `finally` and terminates owned processes. Run it only in an explicit `test:dev-watch` command because it temporarily edits and restores source files.
+The parity test must compare the runtime and contract controller exports. Before changing anything, the watch smoke script refuses to run unless each target file has no staged or unstaged diff. It then starts root development, waits for both ports, records each runtime package's `dist/index.js` modification time, appends one newline to that package's existing `src/index.ts`, and waits for both a newer compiled output and Turbo's dependent-consumer restart message. It restores the exact original bytes in `finally`, verifies the restored bytes, and terminates owned processes. Run it only in an explicit `test:dev-watch` command because it temporarily edits and restores source files.
 
 - [ ] **Step 4: Run integration verification**
 
