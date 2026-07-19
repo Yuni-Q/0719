@@ -19,9 +19,11 @@ export function TestQueryClientProvider({
   children,
   client,
 }: TestQueryClientProviderProps) {
-  const [resolvedClient] = useState(() => client ?? createTestQueryClient());
+  const [fallbackClient] = useState(createTestQueryClient);
 
   return (
-    <QueryClientProvider client={resolvedClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client ?? fallbackClient}>
+      {children}
+    </QueryClientProvider>
   );
 }

@@ -22,6 +22,14 @@ function QueryClientProbe() {
   return <output>{String(client.getDefaultOptions().queries?.retry)}</output>;
 }
 
+function QueryClientIdentityProbe({ expected }: { expected: QueryClient }) {
+  return (
+    <output data-testid="client-match">
+      {String(useQueryClient() === expected)}
+    </output>
+  );
+}
+
 describe("createTestQueryClient", () => {
   it("disables retries and garbage collection", () => {
     expect(createTestQueryClient).toBeTypeOf("function");
@@ -58,5 +66,30 @@ describe("TestQueryClientProvider", () => {
     );
 
     expect(screen.getByText("false")).toBeDefined();
+  });
+
+  it("provides a new supplied client after rerender", () => {
+    expect(TestQueryClientProvider).toBeTypeOf("function");
+    if (
+      TestQueryClientProvider === undefined ||
+      createTestQueryClient === undefined
+    ) {
+      return;
+    }
+    const clientA = createTestQueryClient();
+    const clientB = createTestQueryClient();
+    const view = render(
+      <TestQueryClientProvider client={clientA}>
+        <QueryClientIdentityProbe expected={clientA} />
+      </TestQueryClientProvider>,
+    );
+
+    view.rerender(
+      <TestQueryClientProvider client={clientB}>
+        <QueryClientIdentityProbe expected={clientB} />
+      </TestQueryClientProvider>,
+    );
+
+    expect(screen.getByTestId("client-match").textContent).toBe("true");
   });
 });

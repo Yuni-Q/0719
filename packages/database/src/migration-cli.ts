@@ -20,8 +20,9 @@ export function buildMigrationInvocation(
     throw new Error(`Unsupported migration command: ${command}`);
   }
 
-  const cliPath = path.join(cwd, "node_modules/typeorm/cli.js");
-  const dataSourcePath = path.join(cwd, "src/data-source.ts");
+  const resolvedCwd = path.resolve(cwd);
+  const cliPath = path.join(resolvedCwd, "node_modules/typeorm/cli.js");
+  const dataSourcePath = path.join(resolvedCwd, "src/data-source.ts");
   const nodeArgs = ["--import", "tsx", cliPath];
 
   if (command === "create" || command === "generate") {
@@ -34,7 +35,7 @@ export function buildMigrationInvocation(
       throw new Error("Migration name must be kebab-case");
     }
 
-    const migrationPath = path.join(cwd, "src/migrations", name);
+    const migrationPath = path.join(resolvedCwd, "src/migrations", name);
     nodeArgs.push(`migration:${command}`, migrationPath);
     if (command === "generate") nodeArgs.push("-d", dataSourcePath);
   } else {
@@ -45,7 +46,7 @@ export function buildMigrationInvocation(
     nodeArgs.push(`migration:${command}`, "-d", dataSourcePath);
   }
 
-  return { executable: process.execPath, args: nodeArgs, cwd };
+  return { executable: process.execPath, args: nodeArgs, cwd: resolvedCwd };
 }
 
 export function main(

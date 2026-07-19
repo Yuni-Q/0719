@@ -39,6 +39,27 @@ function requireBuilder() {
 }
 
 describe("buildMigrationInvocation", () => {
+  it("resolves a relative working directory before building paths", () => {
+    const builder = requireBuilder();
+    if (builder === undefined) return;
+    const relativeCwd = path.join("packages", "database");
+    const resolvedCwd = path.resolve(relativeCwd);
+
+    expect(builder("generate", ["add-users"], relativeCwd)).toEqual({
+      executable: process.execPath,
+      args: [
+        "--import",
+        "tsx",
+        path.join(resolvedCwd, "node_modules/typeorm/cli.js"),
+        "migration:generate",
+        path.join(resolvedCwd, "src/migrations/add-users"),
+        "-d",
+        path.join(resolvedCwd, "src/data-source.ts"),
+      ],
+      cwd: resolvedCwd,
+    });
+  });
+
   it.each([
     [
       "create",
