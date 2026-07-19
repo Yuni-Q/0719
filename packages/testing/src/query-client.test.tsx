@@ -30,6 +30,16 @@ function QueryClientIdentityProbe({ expected }: { expected: QueryClient }) {
   );
 }
 
+function QueryClientCapture({
+  capture,
+}: {
+  capture: { current: QueryClient | undefined };
+}) {
+  capture.current = useQueryClient();
+
+  return null;
+}
+
 describe("createTestQueryClient", () => {
   it("disables retries and garbage collection", () => {
     expect(createTestQueryClient).toBeTypeOf("function");
@@ -91,5 +101,29 @@ describe("TestQueryClientProvider", () => {
     );
 
     expect(screen.getByTestId("client-match").textContent).toBe("true");
+  });
+
+  it("keeps the fallback client stable after rerender", () => {
+    expect(TestQueryClientProvider).toBeTypeOf("function");
+    if (TestQueryClientProvider === undefined) return;
+    const capture: { current: QueryClient | undefined } = {
+      current: undefined,
+    };
+    const view = render(
+      <TestQueryClientProvider>
+        <QueryClientCapture capture={capture} />
+      </TestQueryClientProvider>,
+    );
+    const firstClient = capture.current;
+
+    expect(firstClient).toBeDefined();
+
+    view.rerender(
+      <TestQueryClientProvider>
+        <QueryClientCapture capture={capture} />
+      </TestQueryClientProvider>,
+    );
+
+    expect(capture.current).toBe(firstClient);
   });
 });
