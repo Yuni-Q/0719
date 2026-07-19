@@ -1,4 +1,3 @@
-import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
 export interface DatabaseReadiness {
@@ -14,18 +13,18 @@ export class ReadinessUnavailableError extends Error {
 
 const READINESS_DEADLINE_MS = 500;
 
-@Injectable()
 export class TypeOrmDatabaseReadiness implements DatabaseReadiness {
   constructor(private readonly dataSource: DataSource) {}
 
   async check(): Promise<{ database: "up" }> {
-    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let rejectDeadline!: (reason?: unknown) => void;
     const deadline = new Promise<never>((_resolve, reject) => {
-      timeout = setTimeout(
-        () => reject(new ReadinessUnavailableError()),
-        READINESS_DEADLINE_MS,
-      );
+      rejectDeadline = reject;
     });
+    const timeout = setTimeout(
+      () => rejectDeadline(new ReadinessUnavailableError()),
+      READINESS_DEADLINE_MS,
+    );
 
     try {
       await Promise.race([this.dataSource.query("SELECT 1"), deadline]);
@@ -33,7 +32,7 @@ export class TypeOrmDatabaseReadiness implements DatabaseReadiness {
     } catch {
       throw new ReadinessUnavailableError();
     } finally {
-      if (timeout !== undefined) clearTimeout(timeout);
+      clearTimeout(timeout);
     }
   }
 }

@@ -1,5 +1,5 @@
 import { Module, type DynamicModule } from "@nestjs/common";
-import type { DataSource } from "typeorm";
+import { DataSource } from "typeorm";
 
 import { DatabaseModule } from "./database/database.module.js";
 import { HealthModule } from "./health/health.module.js";
@@ -14,7 +14,11 @@ export class AppModule {
       module: AppModule,
       imports: [
         DatabaseModule.register(dataSource),
-        HealthModule.register({ useClass: TypeOrmDatabaseReadiness }),
+        HealthModule.register({
+          useFactory: (source: DataSource) =>
+            new TypeOrmDatabaseReadiness(source),
+          inject: [DataSource],
+        }),
       ],
     };
   }

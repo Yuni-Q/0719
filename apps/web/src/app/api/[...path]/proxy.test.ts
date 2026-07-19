@@ -51,7 +51,9 @@ describe("proxyRequest", () => {
     );
 
     const [url, init] = fetchImpl.mock.calls[0] ?? [];
-    expect(String(url)).toBe("http://api.internal:4000/api/v1/health/ready?detail=1");
+    expect(url).toEqual(
+      new URL("http://api.internal:4000/api/v1/health/ready?detail=1"),
+    );
     expect(init?.method).toBe("GET");
     expect(init?.body).toBeUndefined();
     expect(Object.fromEntries(new Headers(init?.headers).entries())).toEqual({
@@ -103,7 +105,9 @@ describe("proxyRequest", () => {
   it("aborts a stalled upstream request after one second", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockImplementation((_url, init) =>
       new Promise((_resolve, reject) => {
-        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+        init?.signal?.addEventListener("abort", () => {
+          reject(new Error("Request aborted"));
+        });
       }),
     );
     const startedAt = performance.now();

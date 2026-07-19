@@ -21,4 +21,8 @@ export default [
       },
     },
   },
+  {
+    ...typescriptEslint.configs.disableTypeChecked,
+    files: ["**/*.{js,mjs,cjs}"],
+  },
 ];

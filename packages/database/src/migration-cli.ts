@@ -65,6 +65,7 @@ export function main(
 }
 
 const entrypoint = process.argv[1];
+/* v8 ignore next 7 -- executable entrypoint delegates to the tested main function */
 if (
   entrypoint !== undefined &&
   import.meta.url === pathToFileURL(entrypoint).href

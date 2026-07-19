@@ -64,7 +64,7 @@ Every package must have an initial consumer. `packages/ui` starts only with prim
 - Turborepo `2.10.5`, Next.js `16.2.10`, React `19.2.7`, NestJS `11.1.28`.
 - TypeORM `0.3.28`, `pg` `8.22.0`, PostgreSQL `18.3-alpine`.
 - TanStack React Query `5.101.2`, Tailwind CSS `4.3.3`.
-- Vitest `4.1.10`, Playwright `1.61.1`, ESLint `10.7.0`, typescript-eslint `8.64.0`.
+- Vitest `4.1.10`, Playwright `1.61.1`, ESLint `9.39.5`, typescript-eslint `8.64.0`.
 - OpenAPI tooling: `@nestjs/swagger` `11.4.6`, `openapi-typescript` `7.13.0`, `openapi-fetch` `0.17.0`, `openapi-react-query` `0.5.4`.
 
 All direct dependencies use exact versions and the lockfile is committed. The workspace is ESM-only. Runtime packages declare `"type": "module"`, compile `src` to `dist`, expose only declared ESM export maps, and do not support CommonJS or internal source imports.
@@ -87,19 +87,19 @@ The root `.env.example` documents all variables. An ignored root `.env` is loade
 | `LOG_LEVEL` | API | `log,warn,error` | Allowed Nest log levels |
 | `API_INTERNAL_URL` | web server | `http://localhost:4000` | Internal NestJS origin |
 
-Compile-only builds and database-free OpenAPI generation require no runtime environment. API startup validates only API-owned variables. Next.js start validates `API_INTERNAL_URL` at request time. Only the Playwright-owned API child process maps `TEST_DATABASE_URL` to `DATABASE_URL`.
+Compile-only builds and database-free OpenAPI generation require no runtime environment. API startup validates only API-owned variables. Next.js validates `API_INTERNAL_URL` at request time. The Playwright harness starts an owned database and gives its API child process a run-specific `DATABASE_URL` whose database name ends in `_test`.
 
 ## Development and Build Graph
 
-Runtime libraries compile to `dist` with TypeScript project references. Root `pnpm dev` performs one dependency-ordered setup build and then runs `turbo watch dev`:
+Runtime libraries compile to `dist` through dependency-ordered Turbo builds. Root `pnpm dev` performs one dependency-ordered setup build and then runs `turbo watch dev`:
 
-- runtime libraries run persistent `tsc6 --build --watch` tasks;
+- changed runtime libraries are rebuilt through their normal `build` tasks;
 - API and web development tasks are persistent and interruptible;
-- Turbo Watch restarts dependency-unaware consumers when upstream outputs change;
+- Turbo Watch reruns affected tasks and restarts consumers when upstream outputs change;
 - `build` depends on upstream `^build` tasks and declares `dist/**` outputs;
 - lint, typecheck, test, and build are available from the repository root.
 
-A clean-checkout smoke test proves startup from missing outputs. A hot-edit smoke test proves changes in each runtime package reach its consumer without manually restarting the root development command.
+The root build proves dependency-ordered compilation from missing outputs. A hot-edit smoke test proves changes in each runtime package reach its consumer without manually restarting the root development command.
 
 ## API and Security Foundation
 
@@ -108,13 +108,14 @@ The API prefix is `/api/v1`. Initial routes are:
 - `GET /api/v1/health/live` → `200 {"status":"ok"}` without a database check.
 - `GET /api/v1/health/ready` → `200 {"status":"ok","checks":{"database":"up"}}` when PostgreSQL responds.
 - `GET /api/v1/health/ready` → `503 {"status":"error","checks":{"database":"down"}}` when readiness fails.
-- `/docs` exposes Swagger UI.
+
+The Swagger document is generated offline for the committed OpenAPI contract; this scaffold does not expose a runtime documentation route.
 
 NestJS enables Helmet, a global validation pipe with whitelist, unknown-field rejection and transformation, an explicit body limit, shutdown hooks, and production error redaction. Unexpected API errors use `{"statusCode":500,"code":"INTERNAL_ERROR","message":"Internal server error"}`.
 
 Startup attempts use a two-second connection timeout, at most three attempts, and a 500 ms delay. The API does not listen when initial database connection fails. Runtime readiness uses explicit driver connection, statement, and query timeouts plus an outer 500 ms response deadline. Pool defaults are `DB_POOL_MAX=10` and `DB_IDLE_TIMEOUT_MS=10000`.
 
-The Next.js proxy returns a redacted `502 {"statusCode":502,"code":"UPSTREAM_UNAVAILABLE","message":"API unavailable"}` when the upstream URL is malformed or unavailable. The proxy is routing, not access control; trusted infrastructure may call NestJS health and documentation routes directly.
+The Next.js proxy returns a redacted `502 {"statusCode":502,"code":"UPSTREAM_UNAVAILABLE","message":"API unavailable"}` when the upstream URL is malformed or unavailable. The proxy is routing, not access control; trusted infrastructure may call NestJS health routes directly.
 
 ## OpenAPI and Typed Client
 

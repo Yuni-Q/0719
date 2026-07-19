@@ -171,6 +171,25 @@ describe("createAppDataSource", () => {
       },
     });
   });
+
+  it("uses the guarded test configuration for NODE_ENV=test", () => {
+    expect(createAppDataSource).toBeTypeOf("function");
+    if (createAppDataSource === undefined) return;
+
+    const source = createAppDataSource({
+      DATABASE_URL: testUrl,
+      NODE_ENV: "test",
+    });
+
+    expect(source.options).toMatchObject({
+      url: testUrl,
+      extra: {
+        connectionTimeoutMillis: 1_000,
+        query_timeout: 1_000,
+        statement_timeout: 1_000,
+      },
+    });
+  });
 });
 
 describe("public package boundary", () => {

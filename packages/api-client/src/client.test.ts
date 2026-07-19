@@ -61,6 +61,24 @@ describe("createApiClients", () => {
     );
   });
 
+  it("normalizes an empty HTTP error body to null", async () => {
+    const { fetchClient } = createApiClients(
+      "http://localhost",
+      vi.fn<typeof fetch>().mockResolvedValue(
+        new Response(null, { status: 502 }),
+      ),
+    );
+
+    await expect(fetchClient.GET("/api/v1/health/ready")).rejects.toEqual(
+      new ApiError({
+        status: 502,
+        code: "UPSTREAM_ERROR",
+        message: "Request failed",
+        body: null,
+      }),
+    );
+  });
+
   it("normalizes a rejected browser fetch as a network ApiError", async () => {
     const { fetchClient } = createApiClients(
       "http://localhost",

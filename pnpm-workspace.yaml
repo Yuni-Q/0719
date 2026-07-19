@@ -30,7 +30,7 @@ catalog:
   "@vitest/coverage-v8": 4.1.10
   class-transformer: 0.5.1
   class-validator: 0.15.1
-  eslint: 10.7.0
+  eslint: 9.39.5
   eslint-config-next: 16.2.10
   globals: 17.7.0
   helmet: 8.3.0

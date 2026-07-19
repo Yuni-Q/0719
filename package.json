@@ -30,6 +30,7 @@
     "@dotenvx/dotenvx": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "eslint": "catalog:",
     "turbo": "catalog:",
     "tsx": "catalog:",

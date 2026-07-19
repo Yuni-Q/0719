@@ -28,7 +28,7 @@
 |---|---|
 | Root manifests and scripts | Package catalog, workspace membership, Turbo graph, environment loading, verification entrypoints |
 | `packages/typescript-config` | Strict ESM Node, React-library, and Next.js compiler bases |
-| `packages/eslint-config` | Shared ESLint 10 flat configurations for Node and Next.js |
+| `packages/eslint-config` | Shared ESLint 9 flat configurations for Node and Next.js |
 | `packages/testing` | Shared Vitest defaults and React Query test provider |
 | `packages/database` | Validated TypeORM options, DataSource creation, entity/migration registries, safe CLI argument construction |
 | `apps/api` | Nest bootstrap, runtime/contract modules, health contracts, database readiness, Swagger generation |

@@ -12,6 +12,7 @@
   "scripts": {
     "build": "tsc6 -p tsconfig.json",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "migration:create": "tsx src/migration-cli.ts create",
     "migration:generate": "tsx src/migration-cli.ts generate",
     "migration:run": "tsx src/migration-cli.ts run",
