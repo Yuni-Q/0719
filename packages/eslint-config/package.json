@@ -1,0 +1,18 @@
+{
+  "name": "@project0719/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./base": "./base.js",
+    "./node": "./node.js",
+    "./next": "./next.js"
+  },
+  "dependencies": {
+    "@eslint/js": "catalog:",
+    "eslint-config-next": "catalog:",
+    "globals": "catalog:",
+    "next": "catalog:",
+    "typescript-eslint": "catalog:"
+  }
+}

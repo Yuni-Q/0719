@@ -1,0 +1,37 @@
+{
+  "name": "project0719",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.15.0",
+  "engines": { "node": ">=24.18.0 <25", "pnpm": "11.15.0" },
+  "scripts": {
+    "dev:setup": "turbo run build --filter='./packages/*'",
+    "dev": "pnpm dev:setup && dotenvx run -f .env -- turbo watch dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
+    "test:e2e": "pnpm build && playwright test",
+    "api:openapi": "pnpm --filter @project0719/api openapi:generate -- --output ../../packages/api-client/openapi/openapi.json",
+    "api-client:generate": "pnpm --filter @project0719/api-client generate",
+    "api-client:check": "pnpm --filter @project0719/api-client check",
+    "db:up": "dotenvx run -f .env -- docker compose up -d --wait postgres",
+    "db:down": "dotenvx run -f .env -- docker compose down",
+    "db:migration:create": "dotenvx run -f .env -- pnpm --filter @project0719/database migration:create --",
+    "db:migration:generate": "dotenvx run -f .env -- pnpm --filter @project0719/database migration:generate --",
+    "db:migration:run": "dotenvx run -f .env -- pnpm --filter @project0719/database migration:run",
+    "db:migration:show": "dotenvx run -f .env -- pnpm --filter @project0719/database migration:show",
+    "db:migration:revert": "dotenvx run -f .env -- pnpm --filter @project0719/database migration:revert",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm api-client:check"
+  },
+  "devDependencies": {
+    "@dotenvx/dotenvx": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "catalog:"
+  }
+}
