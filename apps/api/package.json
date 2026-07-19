@@ -7,6 +7,7 @@
     "build": "tsc6 -p tsconfig.json",
     "dev": "tsx watch src/main.ts",
     "start": "node dist/main.js",
+    "openapi:generate": "tsx src/openapi/generate.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc6 -p tsconfig.json --noEmit"
@@ -15,6 +16,7 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
+    "@nestjs/swagger": "catalog:",
     "@project0719/database": "workspace:*",
     "class-transformer": "catalog:",
     "class-validator": "catalog:",

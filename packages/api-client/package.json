@@ -1,0 +1,32 @@
+{
+  "name": "@project0719/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc6 -p tsconfig.json",
+    "check": "node scripts/check-generated.mjs",
+    "generate": "openapi-typescript openapi/openapi.json -o src/generated/schema.ts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc6 -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "catalog:",
+    "openapi-fetch": "catalog:",
+    "openapi-react-query": "catalog:"
+  },
+  "devDependencies": {
+    "@project0719/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "openapi-typescript": "catalog:",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "catalog:"
+  }
+}
