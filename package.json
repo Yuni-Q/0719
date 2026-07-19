@@ -13,6 +13,7 @@
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
     "test:e2e": "pnpm build && playwright test",
+    "test:dev-watch": "node scripts/smoke-dev-watch.mjs",
     "api:openapi": "pnpm --filter @project0719/api openapi:generate -- --output ../../packages/api-client/openapi/openapi.json",
     "api-client:generate": "pnpm --filter @project0719/api-client generate",
     "api-client:check": "pnpm --filter @project0719/api-client check",

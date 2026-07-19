@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:18.3-alpine
+    environment:
+      POSTGRES_DB: project0719
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d project0719"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+  postgres-test:
+    image: postgres:18.3-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: project0719_test
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+    ports:
+      - "${TEST_POSTGRES_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d project0719_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - postgres-test-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:
+  postgres-test-data:
